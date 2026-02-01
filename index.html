@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mBot2 Robot Parts Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Nunito', sans-serif;
+    }
+    @keyframes bounce-in {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.05); }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+      20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes sparkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+    @keyframes confetti-fall {
+      0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100%) rotate(720deg); opacity: 0; }
+    }
+    .bounce-in { animation: bounce-in 0.5s ease-out; }
+    .shake { animation: shake 0.5s ease-in-out; }
+    .float { animation: float 3s ease-in-out infinite; }
+    .sparkle { animation: sparkle 1s ease-in-out infinite; }
+    .confetti { animation: confetti-fall 3s ease-out forwards; }
+    .option-btn {
+      transition: all 0.2s ease;
+    }
+    .option-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+    .option-btn:active {
+      transform: translateY(0);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"><!-- Start Screen -->
+   <div id="start-screen" class="min-h-full flex flex-col items-center justify-center p-6">
+    <div class="text-center bounce-in"><!-- Robot SVG -->
+     <div class="float mb-6">
+      <svg width="180" height="180" viewbox="0 0 180 180" class="mx-auto drop-shadow-2xl"><!-- Body --> <rect x="40" y="70" width="100" height="80" rx="15" fill="#3B82F6" stroke="#1E40AF" stroke-width="3" /> <!-- Head --> <rect x="50" y="20" width="80" height="55" rx="10" fill="#60A5FA" stroke="#1E40AF" stroke-width="3" /> <!-- Eyes --> <circle cx="75" cy="45" r="12" fill="#FFF" /> <circle cx="105" cy="45" r="12" fill="#FFF" /> <circle cx="77" cy="47" r="6" fill="#1E293B" /> <circle cx="107" cy="47" r="6" fill="#1E293B" /> <!-- Antenna --> <line x1="90" y1="20" x2="90" y2="5" stroke="#1E40AF" stroke-width="3" /> <circle cx="90" cy="5" r="5" fill="#F59E0B" /> <!-- Wheels --> <circle cx="55" cy="155" r="18" fill="#374151" stroke="#1F2937" stroke-width="3" /> <circle cx="125" cy="155" r="18" fill="#374151" stroke="#1F2937" stroke-width="3" /> <circle cx="55" cy="155" r="8" fill="#6B7280" /> <circle cx="125" cy="155" r="8" fill="#6B7280" /> <!-- Screen on body --> <rect x="55" y="85" width="70" height="40" rx="5" fill="#1E293B" /> <rect x="60" y="90" width="60" height="30" rx="3" fill="#22D3EE" /> <!-- Arms --> <rect x="20" y="85" width="25" height="12" rx="6" fill="#60A5FA" stroke="#1E40AF" stroke-width="2" /> <rect x="135" y="85" width="25" height="12" rx="6" fill="#60A5FA" stroke="#1E40AF" stroke-width="2" />
+      </svg>
+     </div>
+     <h1 id="main-title" class="text-4xl md:text-5xl font-extrabold text-white mb-4 drop-shadow-lg">mBot2 Robot Quiz!</h1>
+     <p class="text-xl text-purple-100 mb-8">Learn about robot parts in a fun way! 🤖</p><button onclick="startQuiz()" class="bg-yellow-400 hover:bg-yellow-300 text-purple-900 font-bold text-xl px-10 py-4 rounded-full shadow-lg transition-all hover:scale-105 hover:shadow-xl"> 🚀 Start Quiz! </button>
+     <p class="text-purple-200 mt-6 text-sm">10 questions about mBot2</p>
+    </div>
+   </div><!-- Quiz Screen -->
+   <div id="quiz-screen" class="min-h-full flex flex-col items-center justify-center p-4 hidden">
+    <div class="w-full max-w-2xl"><!-- Progress Bar -->
+     <div class="mb-6">
+      <div class="flex justify-between text-white text-sm mb-2"><span id="question-counter">Question 1 of 10</span> <span id="score-display">⭐ Score: 0</span>
+      </div>
+      <div class="w-full bg-purple-300 rounded-full h-4 overflow-hidden">
+       <div id="progress-bar" class="h-full bg-yellow-400 rounded-full transition-all duration-500" style="width: 10%"></div>
+      </div>
+     </div><!-- Question Card -->
+     <div id="question-card" class="bg-white rounded-3xl shadow-2xl p-6 md:p-8"><!-- Image Container -->
+      <div id="image-container" class="flex justify-center mb-6"><!-- SVG will be inserted here -->
+      </div><!-- Question Text -->
+      <h2 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 text-center mb-6"></h2><!-- Options -->
+      <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"><!-- Options will be inserted here -->
+      </div><!-- Feedback -->
+      <div id="feedback" class="hidden mt-6 text-center p-4 rounded-2xl">
+       <p id="feedback-text" class="text-lg font-bold"></p>
+       <p id="feedback-detail" class="text-sm mt-2"></p>
+      </div><!-- Next Button --> <button id="next-btn" onclick="nextQuestion()" class="hidden w-full mt-6 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-lg py-4 rounded-2xl transition-all hover:shadow-lg"> Next Question → </button>
+     </div>
+    </div>
+   </div><!-- Results Screen -->
+   <div id="results-screen" class="min-h-full flex flex-col items-center justify-center p-6 hidden">
+    <div id="results-card" class="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full text-center">
+     <div id="results-emoji" class="text-8xl mb-4"></div>
+     <h2 id="results-title" class="text-3xl font-extrabold text-gray-800 mb-2"></h2>
+     <p id="results-message" class="text-gray-600 mb-6"></p>
+     <div id="final-score" class="text-5xl font-extrabold text-purple-600 mb-6"></div>
+     <div id="stars-container" class="flex justify-center gap-2 mb-6"></div>
+     <p id="encouragement" class="text-lg text-gray-700 mb-6"></p><button onclick="restartQuiz()" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-lg px-8 py-4 rounded-full transition-all hover:scale-105 hover:shadow-lg"> 🔄 Play Again! </button>
+    </div>
+    <div id="confetti-container" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      quiz_title: "mBot2 Robot Quiz!",
+      encouragement_text: "Keep learning about robots!",
+      primary_color: "#667eea",
+      secondary_color: "#764ba2",
+      accent_color: "#fbbf24",
+      text_color: "#1f2937",
+      card_color: "#ffffff",
+      font_family: "Nunito"
+    };
+
+    let config = { ...defaultConfig };
+
+    // Quiz data
+    const questions = [
+      {
+        image: "cyberpi",
+        question: "What is this brain of the mBot2 called?",
+        options: ["CyberPi", "Arduino", "Raspberry Pi", "Micro:bit"],
+        correct: 0,
+        explanation: "CyberPi is the smart brain that controls the mBot2!"
+      },
+      {
+        image: "wheels",
+        question: "What do these parts help the mBot2 do?",
+        options: ["Fly", "Move around", "Talk", "Light up"],
+        correct: 1,
+        explanation: "Wheels help the mBot2 roll and move in all directions!"
+      },
+      {
+        image: "ultrasonic",
+        question: "What does this ultrasonic sensor do?",
+        options: ["Takes pictures", "Measures distance", "Plays music", "Changes colors"],
+        correct: 1,
+        explanation: "The ultrasonic sensor uses sound waves to measure how far things are!"
+      },
+      {
+        image: "led",
+        question: "What are these colorful lights called?",
+        options: ["Lasers", "LED lights", "Spotlights", "Flashlights"],
+        correct: 1,
+        explanation: "LED lights can show many colors and patterns!"
+      },
+      {
+        image: "motor",
+        question: "What makes the mBot2 wheels spin?",
+        options: ["Wind", "Motors", "Magnets", "Batteries alone"],
+        correct: 1,
+        explanation: "Motors use electricity to make the wheels turn!"
+      },
+      {
+        image: "speaker",
+        question: "What does the speaker help mBot2 do?",
+        options: ["See things", "Make sounds", "Smell things", "Feel textures"],
+        correct: 1,
+        explanation: "The speaker lets mBot2 play music and talk!"
+      },
+      {
+        image: "button",
+        question: "What happens when you press these buttons?",
+        options: ["mBot2 jumps", "You can control mBot2", "mBot2 flies", "Nothing"],
+        correct: 1,
+        explanation: "Buttons let you give commands to the robot!"
+      },
+      {
+        image: "screen",
+        question: "What does the screen on CyberPi show?",
+        options: ["Only numbers", "Pictures and information", "Nothing", "Only letters"],
+        correct: 1,
+        explanation: "The colorful screen can show pictures, text, and animations!"
+      },
+      {
+        image: "chassis",
+        question: "What is the main body frame of mBot2 called?",
+        options: ["Shell", "Chassis", "Cover", "Box"],
+        correct: 1,
+        explanation: "The chassis is the frame that holds all the robot parts together!"
+      },
+      {
+        image: "ports",
+        question: "What are these connection points used for?",
+        options: ["Decoration", "Adding more sensors", "Just for looks", "Cooling"],
+        correct: 1,
+        explanation: "Ports let you connect extra sensors and parts to mBot2!"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    // SVG images for each part
+    const partImages = {
+      cyberpi: `<svg width="200" height="150" viewBox="0 0 200 150">
+        <rect x="30" y="20" width="140" height="110" rx="15" fill="#1E40AF" stroke="#1E3A8A" stroke-width="3"/>
+        <rect x="45" y="35" width="110" height="70" rx="8" fill="#0F172A"/>
+        <rect x="50" y="40" width="100" height="60" rx="5" fill="#22D3EE"/>
+        <text x="100" y="75" text-anchor="middle" fill="#0F172A" font-size="14" font-weight="bold">CyberPi</text>
+        <circle cx="60" cy="115" r="8" fill="#EF4444"/>
+        <circle cx="85" cy="115" r="8" fill="#22C55E"/>
+        <circle cx="110" cy="115" r="8" fill="#3B82F6"/>
+        <circle cx="135" cy="115" r="8" fill="#F59E0B"/>
+      </svg>`,
+      
+      wheels: `<svg width="200" height="150" viewBox="0 0 200 150">
+        <circle cx="60" cy="75" r="45" fill="#374151" stroke="#1F2937" stroke-width="4"/>
+        <circle cx="60" cy="75" r="25" fill="#6B7280"/>
+        <circle cx="60" cy="75" r="10" fill="#9CA3AF"/>
+        <circle cx="140" cy="75" r="45" fill="#374151" stroke="#1F2937" stroke-width="4"/>
+        <circle cx="140" cy="75" r="25" fill="#6B7280"/>
+        <circle cx="140" cy="75" r="10" fill="#9CA3AF"/>
+        <line x1="60" y1="30" x2="60" y2="120" stroke="#4B5563" stroke-width="2" stroke-dasharray="5,5"/>
+        <line x1="15" y1="75" x2="105" y2="75" stroke="#4B5563" stroke-width="2" stroke-dasharray="5,5"/>
+        <line x1="140" y1="30" x2="140" y2="120" stroke="#4B5563" stroke-width="2" stroke-dasharray="5,5"/>
+        <line x1="95" y1="75" x2="185" y2="75" stroke="#4B5563" stroke-width="2" stroke-dasharray="5,5"/>
+      </svg>`,
+      
+      ultrasonic: `<svg width="200" height="150" viewBox="0 0 200 150">
+        <rect x="40" y="40" width="120" height="70" rx="10" fill="#3B82F6" stroke="#1E40AF" stroke-width="3"/>
+        <circle cx="75" cy="75" r="22" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+        <circle cx="125" cy="75" r="22" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+        <circle cx="75" cy="75" r="15" fill="#374151"/>
+        <circle cx="125" cy="75" r="15" fill="#374151"/>
+        <path d="M160 55 Q180 75 160 95" fill="none" stroke="#22D3EE" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+        <path d="M170 45 Q195 75 170 105" fill="none" stroke="#22D3EE" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+        <path d="M180 35 Q210 75 180 115" fill="none" stroke="#22D3EE" stroke-width="3" stroke-linecap="round" opacity="0.3"/>
+      </svg>`,
+      
+      led: `<svg width="200" height="150" viewBox="0 0 200 150">
+        <rect x="30" y="50" width="140" height="50" rx="25" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+        <circle cx="55" cy="75" r="15" fill="#EF4444">
+          <animate attributeName="opacity" values="1;0.5;1" dur="1s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="85" cy="75" r="15" fill="#F59E0B">
+          <animate attributeName="opacity" values="0.5;1;0.5" dur="1s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="115" cy="75" r="15" fill="#22C55E">
+          <animate attributeName="opacity" values="1;0.5;1" dur="1s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="145" cy="75" r="15" fill="#3B82F6">
+          <animate attributeName="opacity" values="0.5;1;0.5" dur="1s" repeatCount="indefinite"/>
+        </circle>
+      </svg>`,
+      
+      motor: `<svg width="200" height="150" viewBox="0 0 200 150">
+        <rect x="50" y="35" width="100" height="80" rx="8" fill="#F59E0B" stroke="#D97706" stroke-width="3"/>
+        <rect x="35" y="55" width="20" height="40" rx="4" fill="#374151"/>
+        <rect x="145" y="55" width="20" height="40" rx="4" fill="#374151"/>
+        <circle cx="100" cy="75" r="25" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+        <line x1="100" y1="55" x2="100" y2="95" stroke="#F59E0B" stroke-width="4"/>
+        <line x1="80" y1="75" x2="120" y2="75" stroke="#F59E0B" stroke-width="4"/>
+        <path d="M130 40 L140 25 L145 30 L135 45" fill="#EF4444"/>
+        <path d="M135 100 L145 115 L140 120 L130 105" fill="#3B82F6"/>
+      </svg>`,
+      
+      speaker: `<svg width="200" height="150" viewBox="0 0 200 150">
+        <rect x="50" y="30" width="80" height="90" rx="10" fill="#6B7280" stroke="#4B5563" stroke-width="3"/>
+        <circle cx="90" cy="85" r="30" fill="#1E293B"/>
+        <circle cx="90" cy="85" r="20" fill="#374151"/>
+        <circle cx="90" cy="85" r="8" fill="#1E293B"/>
+        <circle cx="90" cy="45" r="10" fill="#1E293B"/>
+        <path d="M135 55 Q150 75 135 95" fill="none" stroke="#22D3EE" stroke-width="4" stroke-linecap="round"/>
+        <path d="M145 45 Q165 75 145 105" fill="none" stroke="#22D3EE" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+        <path d="M155 35 Q180 75 155 115" fill="none" stroke="#22D3EE" stroke-width="4" stroke-linecap="round" opacity="0.4"/>
+      </svg>`,
+      
+      button: `<svg width="200" height="150" viewBox="0 0 200 150">
+        <rect x="30" y="40" width="140" height="70" rx="12" fill="#1E40AF" stroke="#1E3A8A" stroke-width="3"/>
+        <rect x="45" y="55" width="35" height="35" rx="8" fill="#EF4444" stroke="#DC2626" stroke-width="2"/>
+        <rect x="85" y="55" width="35" height="35" rx="8" fill="#22C55E" stroke="#16A34A" stroke-width="2"/>
+        <rect x="125" y="55" width="35" height="35" rx="8" fill="#3B82F6" stroke="#2563EB" stroke-width="2"/>
+        <text x="62" y="78" text-anchor="middle" fill="white" font-size="16" font-weight="bold">A</text>
+        <text x="102" y="78" text-anchor="middle" fill="white" font-size="16" font-weight="bold">B</text>
+        <text x="142" y="78" text-anchor="middle" fill="white" font-size="16" font-weight="bold">C</text>
+      </svg>`,
+      
+      screen: `<svg width="200" height="150" viewBox="0 0 200 150">
+        <rect x="35" y="25" width="130" height="100" rx="12" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+        <rect x="45" y="35" width="110" height="80" rx="8" fill="#0F172A"/>
+        <rect x="50" y="40" width="100" height="70" rx="5" fill="#22D3EE"/>
+        <circle cx="75" cy="65" r="12" fill="#F59E0B"/>
+        <rect x="95" y="55" width="45" height="8" rx="4" fill="#1E293B"/>
+        <rect x="95" y="70" width="35" height="8" rx="4" fill="#1E293B"/>
+        <rect x="60" y="85" width="80" height="15" rx="4" fill="#3B82F6"/>
+        <text x="100" y="97" text-anchor="middle" fill="white" font-size="10" font-weight="bold">Hello!</text>
+      </svg>`,
+      
+      chassis: `<svg width="200" height="150" viewBox="0 0 200 150">
+        <rect x="25" y="40" width="150" height="70" rx="15" fill="#3B82F6" stroke="#1E40AF" stroke-width="3"/>
+        <rect x="40" y="50" width="50" height="30" rx="5" fill="#60A5FA" stroke="#3B82F6" stroke-width="2"/>
+        <rect x="110" y="50" width="50" height="30" rx="5" fill="#60A5FA" stroke="#3B82F6" stroke-width="2"/>
+        <circle cx="50" cy="115" r="15" fill="#374151" stroke="#1F2937" stroke-width="2"/>
+        <circle cx="150" cy="115" r="15" fill="#374151" stroke="#1F2937" stroke-width="2"/>
+        <rect x="85" y="55" width="30" height="20" rx="3" fill="#1E293B"/>
+        <circle cx="100" cy="95" r="8" fill="#22C55E"/>
+      </svg>`,
+      
+      ports: `<svg width="200" height="150" viewBox="0 0 200 150">
+        <rect x="30" y="35" width="140" height="80" rx="10" fill="#1E40AF" stroke="#1E3A8A" stroke-width="3"/>
+        <rect x="45" y="50" width="30" height="20" rx="4" fill="#0F172A" stroke="#374151" stroke-width="2"/>
+        <rect x="85" y="50" width="30" height="20" rx="4" fill="#0F172A" stroke="#374151" stroke-width="2"/>
+        <rect x="125" y="50" width="30" height="20" rx="4" fill="#0F172A" stroke="#374151" stroke-width="2"/>
+        <rect x="45" y="80" width="30" height="20" rx="4" fill="#0F172A" stroke="#374151" stroke-width="2"/>
+        <rect x="85" y="80" width="30" height="20" rx="4" fill="#0F172A" stroke="#374151" stroke-width="2"/>
+        <rect x="125" y="80" width="30" height="20" rx="4" fill="#0F172A" stroke="#374151" stroke-width="2"/>
+        <text x="60" y="45" text-anchor="middle" fill="#22D3EE" font-size="10" font-weight="bold">1</text>
+        <text x="100" y="45" text-anchor="middle" fill="#22D3EE" font-size="10" font-weight="bold">2</text>
+        <text x="140" y="45" text-anchor="middle" fill="#22D3EE" font-size="10" font-weight="bold">3</text>
+      </svg>`
+    };
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          applyConfig();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.primary_color || defaultConfig.primary_color,
+              set: (value) => { cfg.primary_color = value; window.elementSdk.setConfig({ primary_color: value }); }
+            },
+            {
+              get: () => cfg.secondary_color || defaultConfig.secondary_color,
+              set: (value) => { cfg.secondary_color = value; window.elementSdk.setConfig({ secondary_color: value }); }
+            },
+            {
+              get: () => cfg.accent_color || defaultConfig.accent_color,
+              set: (value) => { cfg.accent_color = value; window.elementSdk.setConfig({ accent_color: value }); }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (value) => { cfg.text_color = value; window.elementSdk.setConfig({ text_color: value }); }
+            },
+            {
+              get: () => cfg.card_color || defaultConfig.card_color,
+              set: (value) => { cfg.card_color = value; window.elementSdk.setConfig({ card_color: value }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => cfg.font_family || defaultConfig.font_family,
+            set: (value) => { cfg.font_family = value; window.elementSdk.setConfig({ font_family: value }); }
+          },
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ["quiz_title", cfg.quiz_title || defaultConfig.quiz_title],
+          ["encouragement_text", cfg.encouragement_text || defaultConfig.encouragement_text]
+        ])
+      });
+    }
+
+    function applyConfig() {
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const secondaryColor = config.secondary_color || defaultConfig.secondary_color;
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const cardColor = config.card_color || defaultConfig.card_color;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+
+      // Apply gradient background
+      document.getElementById('app').style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
+      
+      // Apply font
+      document.body.style.fontFamily = `${fontFamily}, Nunito, sans-serif`;
+      
+      // Apply title
+      document.getElementById('main-title').textContent = config.quiz_title || defaultConfig.quiz_title;
+      
+      // Apply card colors
+      const questionCard = document.getElementById('question-card');
+      if (questionCard) {
+        questionCard.style.backgroundColor = cardColor;
+      }
+      
+      const resultsCard = document.getElementById('results-card');
+      if (resultsCard) {
+        resultsCard.style.backgroundColor = cardColor;
+      }
+      
+      // Apply accent color to buttons
+      const startBtn = document.querySelector('#start-screen button');
+      if (startBtn) {
+        startBtn.style.backgroundColor = accentColor;
+      }
+      
+      // Apply text color
+      document.querySelectorAll('#question-text, #results-title, #results-message').forEach(el => {
+        el.style.color = textColor;
+      });
+    }
+
+    function startQuiz() {
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      currentQuestion = 0;
+      score = 0;
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      answered = false;
+      const q = questions[currentQuestion];
+      
+      document.getElementById('question-counter').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+      document.getElementById('score-display').textContent = `⭐ Score: ${score}`;
+      document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+      
+      document.getElementById('image-container').innerHTML = partImages[q.image];
+      document.getElementById('question-text').textContent = q.question;
+      
+      const optionsHtml = q.options.map((opt, i) => `
+        <button onclick="selectAnswer(${i})" class="option-btn bg-gradient-to-r from-purple-100 to-indigo-100 hover:from-purple-200 hover:to-indigo-200 text-gray-800 font-semibold text-lg p-4 rounded-xl border-2 border-purple-200" data-index="${i}">
+          ${opt}
+        </button>
+      `).join('');
+      
+      document.getElementById('options-container').innerHTML = optionsHtml;
+      document.getElementById('feedback').classList.add('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
+      
+      document.getElementById('question-card').classList.add('bounce-in');
+      setTimeout(() => document.getElementById('question-card').classList.remove('bounce-in'), 500);
+    }
+
+    function selectAnswer(index) {
+      if (answered) return;
+      answered = true;
+      
+      const q = questions[currentQuestion];
+      const buttons = document.querySelectorAll('.option-btn');
+      const feedback = document.getElementById('feedback');
+      const feedbackText = document.getElementById('feedback-text');
+      const feedbackDetail = document.getElementById('feedback-detail');
+      
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correct) {
+          btn.classList.remove('from-purple-100', 'to-indigo-100', 'border-purple-200');
+          btn.classList.add('from-green-400', 'to-green-500', 'border-green-500', 'text-white');
+        } else if (i === index && index !== q.correct) {
+          btn.classList.remove('from-purple-100', 'to-indigo-100', 'border-purple-200');
+          btn.classList.add('from-red-400', 'to-red-500', 'border-red-500', 'text-white', 'shake');
+        }
+      });
+      
+      feedback.classList.remove('hidden', 'bg-green-100', 'bg-red-100');
+      
+      if (index === q.correct) {
+        score++;
+        document.getElementById('score-display').textContent = `⭐ Score: ${score}`;
+        feedback.classList.add('bg-green-100');
+        feedbackText.textContent = '🎉 Correct! Great job!';
+        feedbackText.className = 'text-lg font-bold text-green-700';
+      } else {
+        feedback.classList.add('bg-red-100');
+        feedbackText.textContent = '❌ Not quite right!';
+        feedbackText.className = 'text-lg font-bold text-red-700';
+      }
+      
+      feedbackDetail.textContent = q.explanation;
+      feedbackDetail.className = 'text-sm mt-2 text-gray-600';
+      
+      feedback.classList.add('bounce-in');
+      document.getElementById('next-btn').classList.remove('hidden');
+      
+      if (currentQuestion === questions.length - 1) {
+        document.getElementById('next-btn').textContent = '🏆 See Results!';
+      } else {
+        document.getElementById('next-btn').textContent = 'Next Question →';
+      }
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion >= questions.length) {
+        showResults();
+      } else {
+        loadQuestion();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('results-screen').classList.remove('hidden');
+      
+      const percentage = (score / questions.length) * 100;
+      let emoji, title, message;
+      
+      if (percentage === 100) {
+        emoji = '🏆';
+        title = 'Perfect Score!';
+        message = 'You\'re a robot expert!';
+        createConfetti();
+      } else if (percentage >= 80) {
+        emoji = '🌟';
+        title = 'Awesome!';
+        message = 'You know a lot about robots!';
+        createConfetti();
+      } else if (percentage >= 60) {
+        emoji = '😊';
+        title = 'Good Job!';
+        message = 'You\'re learning well!';
+      } else if (percentage >= 40) {
+        emoji = '📚';
+        title = 'Keep Learning!';
+        message = 'Practice makes perfect!';
+      } else {
+        emoji = '💪';
+        title = 'Don\'t Give Up!';
+        message = 'Try again to learn more!';
+      }
+      
+      document.getElementById('results-emoji').textContent = emoji;
+      document.getElementById('results-title').textContent = title;
+      document.getElementById('results-message').textContent = message;
+      document.getElementById('final-score').textContent = `${score}/${questions.length}`;
+      
+      // Stars
+      const starsHtml = Array(5).fill(0).map((_, i) => {
+        const filled = i < Math.round(score / 2);
+        return `<span class="text-4xl ${filled ? 'sparkle' : 'opacity-30'}">${filled ? '⭐' : '☆'}</span>`;
+      }).join('');
+      document.getElementById('stars-container').innerHTML = starsHtml;
+      
+      document.getElementById('encouragement').textContent = config.encouragement_text || defaultConfig.encouragement_text;
+      
+      document.getElementById('results-card').classList.add('bounce-in');
+    }
+
+    function createConfetti() {
+      const container = document.getElementById('confetti-container');
+      container.innerHTML = '';
+      const colors = ['#EF4444', '#F59E0B', '#22C55E', '#3B82F6', '#8B5CF6', '#EC4899'];
+      
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti absolute w-3 h-3 rounded-sm';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.animationDelay = `${Math.random() * 2}s`;
+        confetti.style.animationDuration = `${2 + Math.random() * 2}s`;
+        container.appendChild(confetti);
+      }
+      
+      setTimeout(() => container.innerHTML = '', 5000);
+    }
+
+    function restartQuiz() {
+      document.getElementById('results-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+      currentQuestion = 0;
+      score = 0;
+    }
+
+    // Apply initial config
+    applyConfig();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c6ca75413557951',t:'MTc2OTg5ODYyNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
